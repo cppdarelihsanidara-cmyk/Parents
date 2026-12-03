@@ -1,16 +1,16 @@
-/* Service worker — Dar El-Ihsan Portal (Parents-main). */
+/* Service worker — Dar El-Ihsan Parents Portal (isolated). */
 'use strict';
 
 var CACHE_PREFIX = 'de-parents-';
-var CACHE = CACHE_PREFIX + 'prod-20261128-secfix2';
+var CACHE = CACHE_PREFIX + 'prod-20261203-v5';
 var APP_SCOPE = new URL(self.registration.scope);
 var SHELL = [
-  './', 'index.html', 'parent.html', 'navback.js', 'theme-switcher.js', 'icons.js', 'icons.css',
-  'portal.css', 'crystal-blue-glass.css', 'pastel-glass.css', 'parent-modern.css', 'pdf-writer.js',
+  './', 'index.html', 'parent.html', 'navback.js', 'icons.js', 'icons.css',
+  'portal.css', 'dar-ihsan-glass.css', 'parent-modern.css', 'pdf-writer.js',
   'pwa.css', 'pwa.js', 'cms-config.js', 'parent.js', 'de-core.js', 'username.js',
   'fr-names.js', 'qr-gen.js', 'logo.png', 'logo-sq.png', 'icon-192.png',
   'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
-  'parent.webmanifest', 'manifest.webmanifest'
+  'parent.webmanifest'
 ];
 
 function resolveScopedUrl(rawUrl, fallbackFile) {
@@ -45,7 +45,7 @@ self.addEventListener('install', function (event) {
       return Promise.all(SHELL.map(function (file) {
         var url = new URL(file, APP_SCOPE).href;
         return cache.add(url).catch(function (error) {
-          console.warn('PWA shell asset was not cached:', file, error);
+          console.warn('Parents PWA shell asset was not cached:', file, error);
         });
       }));
     }).then(function () { return self.skipWaiting(); })
@@ -131,7 +131,7 @@ self.addEventListener('push', function (event) {
     } catch (e2) {}
   }
 
-  var title = String(payload.title || 'دار الإحسان').trim() || 'دار الإحسان';
+  var title = String(payload.title || 'فضاء الأولياء – دار الإحسان').trim() || 'فضاء الأولياء – دار الإحسان';
   var body = String(payload.body || 'لديك إشعار جديد في فضاء الأولياء').trim() || 'لديك إشعار جديد في فضاء الأولياء';
   var rawUrl = (payload.data && payload.data.url) || payload.url || 'parent.html';
   var targetUrl = resolveScopedUrl(rawUrl, 'parent.html').href;
@@ -141,7 +141,7 @@ self.addEventListener('push', function (event) {
     icon: resolveAssetUrl(payload.icon, 'icon-192.png'),
     badge: resolveAssetUrl(payload.badge, 'logo-sq.png'),
     vibrate: [200, 100, 200, 100, 400],
-    tag: String(payload.tag || ('de-push-' + Date.now())),
+    tag: String(payload.tag || ('de-parents-push-' + Date.now())),
     renotify: true,
     requireInteraction: payload.requireInteraction !== false,
     data: Object.assign({}, payload.data && typeof payload.data === 'object' ? payload.data : {}, { url: targetUrl })
