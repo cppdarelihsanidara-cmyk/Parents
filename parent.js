@@ -2082,7 +2082,7 @@
       h('tr', null,
         h('th', { rowspan: 2, style: 'width:75px; background:#163B65; color:#fff; border:1.5px solid #163B65; padding:4px 2px; font-size:12.5px; font-weight:800; text-align:center;', text: 'اليوم' }),
         h('th', { colspan: morningSlots.length, style: 'background:#EAF4FF; color:#163B65; border:1.5px solid #2563EB; padding:3px; font-weight:800; font-size:12px;', text: 'الفترة الصباحية (08:00 — 12:00)' }),
-        h('th', { colspan: afternoonSlots.length, style: 'background:#FEF3C7; color:#92400E; border:1.5px solid #F59E0B; padding:3px; font-weight:800; font-size:12px;', text: 'الفترة المسائية (12:00 — 14:00)' })
+        h('th', { colspan: afternoonSlots.length, style: 'background:#DBEAFE; color:#1E3A8A; border:1.5px solid #2563EB; padding:3px; font-weight:800; font-size:12px;', text: 'الفترة المسائية (12:00 — 14:00)' })
       ),
       h('tr', null,
         st.time_slots.map(function (slot) {
@@ -2820,7 +2820,7 @@ function generateWordDocObservation(rep, child, secName, brName) {
     var wrap = h('div', { class: 'segmented-rating-wrap', style: 'display:flex; gap:6px; background:#F1F5F9; padding:4px; border-radius:10px; border:1.5px solid #CBD5E1;' });
     var opts = [
       { val: 'ضعيف', bg: '#EF4444' },
-      { val: 'متوسط', bg: '#F59E0B' },
+      { val: 'متوسط', bg: '#2563EB' },
       { val: 'جيد', bg: '#2563EB' }
     ];
     var btns = [];
@@ -2946,7 +2946,7 @@ function generateWordDocObservation(rep, child, secName, brName) {
         tb.appendChild(h('tr', { style: 'border:1px solid #CBD5E1;' },
           h('td', { style: 'padding:4px 10px; border:1px solid #CBD5E1; text-align:right; font-weight:600;' }, displayLabel),
           h('td', { style: 'padding:4px; border:1px solid #CBD5E1; font-weight:900; color:#2563EB; font-size:13px;' }, chosen === 'شديدة' ? '✔' : ''),
-          h('td', { style: 'padding:4px; border:1px solid #CBD5E1; font-weight:900; color:#D97706; font-size:13px;' }, chosen === 'متوسطة' ? '✔' : ''),
+          h('td', { style: 'padding:4px; border:1px solid #CBD5E1; font-weight:900; color:#1D4ED8; font-size:13px;' }, chosen === 'متوسطة' ? '✔' : ''),
           h('td', { style: 'padding:4px; border:1px solid #CBD5E1; font-weight:900; color:#64748B; font-size:13px;' }, chosen === 'قليلة' ? '✔' : '')
         ));
       });
@@ -3317,7 +3317,7 @@ function generateWordDocObservation(rep, child, secName, brName) {
           h('span', { text: it.text })
         ),
         h('td', { style: 'padding:6px 4px; border:1px solid #E2E8F0; text-align:center; font-weight:900;' }, val === 'يوجد' ? h('span', { style: 'color:#2563EB; font-size:15px;', text: '✔' }) : ''),
-        h('td', { style: 'padding:6px 4px; border:1px solid #E2E8F0; text-align:center; font-weight:900;' }, val === 'متوسط' ? h('span', { style: 'color:#F59E0B; font-size:15px;', text: '✔' }) : ''),
+        h('td', { style: 'padding:6px 4px; border:1px solid #E2E8F0; text-align:center; font-weight:900;' }, val === 'متوسط' ? h('span', { style: 'color:#2563EB; font-size:15px;', text: '✔' }) : ''),
         h('td', { style: 'padding:6px 4px; border:1px solid #E2E8F0; text-align:center; font-weight:900;' }, val === 'لا يوجد' ? h('span', { style: 'color:#64748B; font-size:15px;', text: '✔' }) : ''),
         h('td', { style: 'padding:6px 8px; border:1px solid #E2E8F0; font-size:12px; color:#475569;' }, h('span', { text: sv.note || '—' }))
       );
@@ -3942,7 +3942,7 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
       return v.appendChild(empty('لا توجد بيانات حضور مسجلة لطفلك حالياً.'));
     }
 
-    var banner = h('div', { class: 'pm-att-purge-banner', style: 'background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; border-radius:12px; padding:14px 18px; margin-bottom:16px; display:flex; align-items:center; gap:12px;' },
+    var banner = h('div', { class: 'pm-att-purge-banner', style: 'background:#DBEAFE; color:#1E3A8A; border:1px solid #93C5FD; border-radius:12px; padding:14px 18px; margin-bottom:16px; display:flex; align-items:center; gap:12px;' },
       icon('i-cal'),
       h('div', null,
         h('strong', { style: 'display:block; margin-bottom:2px;', text: 'خاصية تبرير الغياب وحفظ الخصوصية (4 أيام):' }),
@@ -3975,7 +3975,7 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
         h('span', { class: 'muted small', text: 'أيام الغياب' })
       ),
       h('div', { class: 'card stat-card', style: 'text-align:center; padding:12px;' },
-        h('b', { style: 'font-size:22px; color:#D97706; display:block;', text: String(totalDays) }),
+        h('b', { style: 'font-size:22px; color:#1D4ED8; display:block;', text: String(totalDays) }),
         h('span', { class: 'muted small', text: 'إجمالي الأيام المسجلة' })
       )
     );
@@ -4015,7 +4015,7 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
               h('span', { class: 'badge ' + (isPresent ? 'ok' : (isAbsent ? 'danger' : 'gray')), text: isPresent ? 'حاضر' : (isAbsent ? 'غائب' : 'لم يسجل') }),
               existingReply ? h('span', { class: 'badge gold', text: 'تم تقديم تبرير' }) : null
             ),
-            existingReply ? h('div', { style: 'margin-top:8px; padding:8px 12px; background:#FEF3C7; border-radius:8px; font-size:13px; color:#92400E;' },
+            existingReply ? h('div', { style: 'margin-top:8px; padding:8px 12px; background:#DBEAFE; border-radius:8px; font-size:13px; color:#1E3A8A;' },
               h('strong', { text: 'تبريرك المسجل: ' }),
               h('span', { text: '«' + existingReply.reply_text + '» ' }),
               h('small', { style: 'display:block; margin-top:4px; color:#B45309;', text: '(' + getReplyRemainingTime(existingReply.created_at) + ' قبل الحذف التلقائي)' })
@@ -4055,7 +4055,7 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
         h('span', { text: 'سبب الغياب / التبرير' }),
         textInput
       ),
-      h('div', { class: 'att-purge-notice', style: 'margin-top:12px; padding:10px; background:#FEF3C7; border:1px solid #FCD34D; border-radius:8px; font-size:12px; color:#92400E;' },
+      h('div', { class: 'att-purge-notice', style: 'margin-top:12px; padding:10px; background:#DBEAFE; border:1px solid #93C5FD; border-radius:8px; font-size:12px; color:#1E3A8A;' },
         icon('i-cal'),
         h('span', { text: ' سيُحذف هذا التبرير تلقائياً بعد مرور 4 أيام من وقت تسجيله طبقاً لسياسة النظام.' })
       ),
