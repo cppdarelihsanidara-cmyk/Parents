@@ -869,7 +869,7 @@
         q('/parent_profiles?select=full_name&limit=1').catch(function () { return []; }),
         fetchKidsResilient(),
         fetchReportsResilient(),
-        q('/appointments?select=id,title,description,starts_at,ends_at,location,audience,child_id,parent_id,status&order=starts_at.asc').catch(function () { return []; }),
+        q('/appointments?select=*&order=starts_at.asc').catch(function () { return []; }),
         q('/messages?select=id,kind,title,body,published_at&order=published_at.desc').catch(function () { return []; }),
         q('/message_reads?select=message_id&parent_id=eq.' + uid(S.me)).catch(function () { return []; }),
         q('/documents?select=id,title,category,child_id,storage_path,created_at,shared_with_parent&order=created_at.desc').catch(function () { return []; }),
@@ -4272,8 +4272,9 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
     var visibleAppts = getParentVisibleItems('appt');
     visibleAppts.forEach(function (a) { markParentContentRead('appt', a.id); });
     var now = new Date();
-    var up = visibleAppts.filter(function (a) { return new Date(a.starts_at) >= now && a.status !== 'cancelled'; });
-    var past = visibleAppts.filter(function (a) { return new Date(a.starts_at) < now || a.status === 'cancelled'; });
+    var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var up = visibleAppts.filter(function (a) { return new Date(a.starts_at) >= startOfToday && a.status !== 'cancelled'; });
+    var past = visibleAppts.filter(function (a) { return new Date(a.starts_at) < startOfToday || a.status === 'cancelled'; });
 
     v.appendChild(h('div', { class: 'bar-sub' }, h('h2', { text: t('apptsUpcoming') })));
     if (!up.length) v.appendChild(empty(t('emptyAppts'))); else up.forEach(function (a) { v.appendChild(apptCard(a)); });
