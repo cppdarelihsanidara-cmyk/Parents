@@ -3652,23 +3652,23 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
         }
         tbody.appendChild(tr);
       });
-      return h('div', { style: 'background:#FFF; border:1.5px solid #163B65; border-radius:10px; padding:14px; overflow-x:auto;' },
-        h('h3', { style: 'margin:0 0 10px 0; text-align:center; color:#163B65; font-size:15px;', text: 'تقرير الخط القاعدي (بدلالة المجالات) — ' + (childFullName || '') }),
-        h('table', { style: 'width:100%; border-collapse:collapse; font-size:12px;' },
+      return h('div', { class: 'dah-baseline-wrap', style: 'background:#FFF; border:1.5px solid #163B65; border-radius:12px; padding:14px; overflow-x:auto; -webkit-overflow-scrolling:touch;' },
+        h('h3', { style: 'margin:0 0 10px 0; text-align:center; color:#163B65; font-size:15px; font-weight:800;', text: 'تقرير الخط القاعدي (بدلالة المجالات) — ' + (childFullName || '') }),
+        h('table', { class: 'dah-baseline-table', style: 'width:100%; min-width:620px; border-collapse:collapse; font-size:12.5px; table-layout:fixed;' },
           h('thead', null,
-            h('tr', { style: 'background:#163B65; color:#FFF;' },
-              h('th', { rowspan: '2', style: 'padding:6px; border:1px solid #1E3A8A;', text: 'المجال التربوي' }),
-              h('th', { rowspan: '2', style: 'padding:6px; border:1px solid #1E3A8A;', text: 'المكتسبة' }),
-              h('th', { rowspan: '2', style: 'padding:6px; border:1px solid #1E3A8A;', text: 'النسبة' }),
-              h('th', { colspan: '6', style: 'padding:6px; border:1px solid #1E3A8A;', text: 'منحنى الخط القاعدي' })
+            h('tr', { style: 'background:#163B65; color:#FFFFFF;' },
+              h('th', { rowspan: '2', style: 'width:34%; padding:8px 10px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; font-weight:800; text-align:right;', text: 'المجال التربوي' }),
+              h('th', { rowspan: '2', style: 'width:13%; padding:8px 6px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; font-weight:800; text-align:center; white-space:nowrap;', text: 'المكتسبة' }),
+              h('th', { rowspan: '2', style: 'width:11%; padding:8px 6px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; font-weight:800; text-align:center; white-space:nowrap;', text: 'النسبة' }),
+              h('th', { colspan: '6', style: 'width:42%; padding:8px 6px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; font-weight:800; text-align:center;', text: 'منحنى الخط القاعدي' })
             ),
             h('tr', { style: 'background:#EFF6FF; color:#163B65; font-size:11px;' },
-              h('th', { style: 'padding:3px; border:1px solid #CBD5E1;', text: '0%' }),
-              h('th', { style: 'padding:3px; border:1px solid #CBD5E1;', text: '20%' }),
-              h('th', { style: 'padding:3px; border:1px solid #CBD5E1;', text: '40%' }),
-              h('th', { style: 'padding:3px; border:1px solid #CBD5E1;', text: '60%' }),
-              h('th', { style: 'padding:3px; border:1px solid #CBD5E1;', text: '80%' }),
-              h('th', { style: 'padding:3px; border:1px solid #CBD5E1;', text: '100%' })
+              h('th', { style: 'padding:4px 2px; border:1px solid #CBD5E1; background:#EFF6FF !important; color:#163B65 !important; font-weight:800; text-align:center;', text: '0%' }),
+              h('th', { style: 'padding:4px 2px; border:1px solid #CBD5E1; background:#EFF6FF !important; color:#163B65 !important; font-weight:800; text-align:center;', text: '20%' }),
+              h('th', { style: 'padding:4px 2px; border:1px solid #CBD5E1; background:#EFF6FF !important; color:#163B65 !important; font-weight:800; text-align:center;', text: '40%' }),
+              h('th', { style: 'padding:4px 2px; border:1px solid #CBD5E1; background:#EFF6FF !important; color:#163B65 !important; font-weight:800; text-align:center;', text: '60%' }),
+              h('th', { style: 'padding:4px 2px; border:1px solid #CBD5E1; background:#EFF6FF !important; color:#163B65 !important; font-weight:800; text-align:center;', text: '80%' }),
+              h('th', { style: 'padding:4px 2px; border:1px solid #CBD5E1; background:#EFF6FF !important; color:#163B65 !important; font-weight:800; text-align:center;', text: '100%' })
             )
           ),
           tbody
@@ -3684,6 +3684,37 @@ function renderParentOfficialEvaluationSheet(r, childFullName, secName, kd, init
         return box;
       }
       box.appendChild(h('h3', { style: 'margin:0 0 10px 0; color:#163B65; font-size:14.5px;', text: 'جداول المهارات التفصيلية وملخص أكثر مستوى تكراراً' }));
+      // سلم الدرجات والمستويات والاختصارات في بداية جدول المهارات
+      (function () {
+        var scaleRows = [
+          ['0', '(م . ج . ك)', 'مساعدة جسدية كلية'],
+          ['1', '(م . ج . ج)', 'مساعدة جسدية جزئية'],
+          ['2', '(م . ل . ك)', 'مساعدة لفظية كلية'],
+          ['3', '(م . ل . ج)', 'مساعدة لفظية جزئية'],
+          ['4', '(م . إ)', 'مساعدة بالإشارة'],
+          ['5', '(م)', 'مستقل لا يحتاج تدريب']
+        ];
+        var legTb = h('tbody');
+        scaleRows.forEach(function (sr, idx) {
+          legTb.appendChild(h('tr', { style: idx % 2 === 0 ? 'background:#FFFFFF;' : 'background:#F4F8FD;' },
+            h('td', { style: 'padding:5px 8px; border:1px solid #CBD5E1; text-align:center; font-weight:800; color:#163B65;', text: sr[0] }),
+            h('td', { style: 'padding:5px 8px; border:1px solid #CBD5E1; text-align:center; font-weight:800; color:#0F172A; white-space:nowrap;', text: sr[1] }),
+            h('td', { style: 'padding:5px 10px; border:1px solid #CBD5E1; text-align:right; color:#1E293B; font-weight:600;', text: sr[2] })
+          ));
+        });
+        box.appendChild(h('div', { style: 'margin-bottom:14px; overflow-x:auto;' },
+          h('table', { style: 'width:100%; max-width:560px; margin:0 auto; border-collapse:collapse; font-size:12px; border:1px solid #93C5FD; border-radius:8px; overflow:hidden;' },
+            h('thead', null,
+              h('tr', null,
+                h('th', { style: 'padding:6px 8px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; text-align:center; width:72px;', text: 'الدرجة' }),
+                h('th', { style: 'padding:6px 8px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; text-align:center; width:120px;', text: 'الاختصار' }),
+                h('th', { style: 'padding:6px 10px; border:1px solid #1E3A8A; background:#163B65 !important; color:#FFFFFF !important; text-align:right;', text: 'مستوى المساعدة' })
+              )
+            ),
+            legTb
+          )
+        ));
+      })();
       var modeBody = h('tbody');
       domList.forEach(function (dm, dIdx) {
         var isComm = String(dm.name || '').indexOf('التواصل') >= 0;
