@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 
 const root = process.cwd();
 const ignored = new Set(['node_modules', 'dist', '.git']);
-const forbidden = new Set(['parent.js', 'parent-modern.css', 'parent.webmanifest', 'parent-guard.js']);
+const forbidden = new Set([
+  'manage.html', 'manage.js', 'manage-theme.css', 'mobile-admin.css',
+  'manage.webmanifest', 'card.js', 'centers.js', 'curriculum.js', 'zip-builder.js'
+]);
 
 function walk(dir) {
   const out = [];
@@ -21,7 +24,7 @@ const files = walk(root);
 for (const f of files) {
   const base = path.basename(f);
   if (forbidden.has(base)) {
-    throw new Error(`Isolation violation: Parents-only file found in Admin project: ${base}`);
+    throw new Error(`Isolation violation: Admin-only file found in Parents project: ${base}`);
   }
 }
 
@@ -30,8 +33,8 @@ for (const file of js) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
 
-if (!fs.existsSync(path.join(root, 'index.html')) || !fs.existsSync(path.join(root, 'manage.html'))) {
-  throw new Error('Admin HTML entry points (index.html / manage.html) are missing');
+if (!fs.existsSync(path.join(root, 'index.html')) || !fs.existsSync(path.join(root, 'parent.html'))) {
+  throw new Error('Parents HTML entry points (index.html / parent.html) are missing');
 }
 
-console.log(`Admin syntax & isolation check passed: ${js.length} JS files; ${files.length} project files inspected.`);
+console.log(`Parents syntax & isolation check passed: ${js.length} JS files; ${files.length} project files inspected.`);

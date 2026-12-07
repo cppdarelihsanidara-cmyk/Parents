@@ -7,17 +7,12 @@ const out = path.join(root, 'dist');
 
 execFileSync(process.execPath, [path.join(root, 'check-project-script.mjs')], { stdio: 'inherit' });
 
-const ADMIN_ALLOWLIST = [
+const PARENTS_ALLOWLIST = [
   '_headers',
-  '404.html',
   'apple-touch-icon.png',
-  'card.js',
-  'centers.js',
   'cms-config.js',
-  'curriculum.js',
   'dar-ihsan-glass.css',
   'de-core.js',
-  'eval-scheduler.js',
   'fr-names.js',
   'icon-192.png',
   'icon-512.png',
@@ -27,43 +22,44 @@ const ADMIN_ALLOWLIST = [
   'index.html',
   'logo-sq.png',
   'logo.png',
-  'manage-theme.css',
-  'manage.html',
-  'manage.js',
-  'manage.webmanifest',
-  'mobile-admin.css',
   'navback.js',
+  'parent-modern.css',
   'parent.html',
+  'parent.js',
+  'parent.webmanifest',
   'pdf-writer.js',
   'portal.css',
   'pwa.css',
   'pwa.js',
-  'qr-encoder.js',
   'qr-gen.js',
   'sw.js',
-  'username.js',
-  'xlsx-writer.js',
-  'zip-builder.js'
+  'username.js'
 ];
 
-const FORBIDDEN_PARENTS_FILES = new Set([
-  'parent.js',
-  'parent-modern.css',
-  'parent.webmanifest',
-  'parent-guard.js'
+const FORBIDDEN_ADMIN_FILES = new Set([
+  'manage.html',
+  'manage.js',
+  'manage-theme.css',
+  'mobile-admin.css',
+  'manage.webmanifest',
+  'card.js',
+  'centers.js',
+  'curriculum.js',
+  'zip-builder.js',
+  'qr-encoder.js'
 ]);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 let copied = 0;
-for (const rel of ADMIN_ALLOWLIST) {
-  if (FORBIDDEN_PARENTS_FILES.has(rel)) {
-    throw new Error(`Forbidden Parents file in Admin allowlist: ${rel}`);
+for (const rel of PARENTS_ALLOWLIST) {
+  if (FORBIDDEN_ADMIN_FILES.has(rel)) {
+    throw new Error(`Forbidden Admin file in Parents allowlist: ${rel}`);
   }
   const src = path.join(root, rel);
   if (!fs.existsSync(src)) {
-    throw new Error(`Missing required Admin build file: ${rel}`);
+    throw new Error(`Missing required Parents build file: ${rel}`);
   }
   const dst = path.join(out, rel);
   fs.mkdirSync(path.dirname(dst), { recursive: true });
@@ -71,4 +67,4 @@ for (const rel of ADMIN_ALLOWLIST) {
   copied++;
 }
 
-console.log(`Admin production build completed at ${out} (${copied} verified files).`);
+console.log(`Parents production build completed at ${out} (${copied} verified files).`);
