@@ -1,20 +1,21 @@
-/* Service worker — Dar El-Ihsan Parents Portal (isolated). */
+/* Service worker — Dar El-Ihsan Admin Portal (isolated). */
 'use strict';
 
-var CACHE_PREFIX = 'de-parents-';
-var CACHE = CACHE_PREFIX + 'prod-20261204-v10';
+var CACHE_PREFIX = 'de-admin-';
+var CACHE = CACHE_PREFIX + 'prod-20261204-v12';
 var APP_SCOPE = new URL(self.registration.scope);
 var SHELL = [
-  './', 'index.html', 'parent.html', 'navback.js', 'icons.js', 'icons.css',
-  'portal.css', 'dar-ihsan-glass.css', 'parent-modern.css', 'pdf-writer.js',
-  'pwa.css', 'pwa.js', 'cms-config.js', 'parent.js', 'de-core.js', 'username.js',
-  'fr-names.js', 'qr-gen.js', 'logo.png', 'logo-sq.png', 'icon-192.png',
-  'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
-  'parent.webmanifest'
+  './', 'index.html', 'manage.html', 'navback.js', 'icons.js', 'icons.css',
+  'portal.css', 'manage-theme.css', 'dar-ihsan-glass.css', 'mobile-admin.css',
+  'pdf-writer.js', 'zip-builder.js', 'xlsx-writer.js', 'pwa.css', 'pwa.js',
+  'cms-config.js', 'de-core.js', 'eval-scheduler.js', 'username.js', 'manage.js', 'card.js',
+  'centers.js', 'curriculum.js', 'fr-names.js', 'qr-encoder.js', 'qr-gen.js',
+  'logo.png', 'logo-sq.png', 'icon-192.png', 'icon-512.png',
+  'icon-maskable-512.png', 'apple-touch-icon.png', 'manage.webmanifest'
 ];
 
 function resolveScopedUrl(rawUrl, fallbackFile) {
-  var fallback = new URL(fallbackFile || 'parent.html', APP_SCOPE);
+  var fallback = new URL(fallbackFile || 'manage.html', APP_SCOPE);
   if (!rawUrl) return fallback;
   try {
     var resolved = new URL(String(rawUrl), APP_SCOPE);
@@ -45,7 +46,7 @@ self.addEventListener('install', function (event) {
       return Promise.all(SHELL.map(function (file) {
         var url = new URL(file, APP_SCOPE).href;
         return cache.add(url).catch(function (error) {
-          console.warn('Parents PWA shell asset was not cached:', file, error);
+          console.warn('Admin PWA shell asset was not cached:', file, error);
         });
       }));
     }).then(function () { return self.skipWaiting(); })
@@ -83,9 +84,9 @@ self.addEventListener('fetch', function (event) {
       return caches.match(request, { ignoreSearch: true }).then(function (cached) {
         if (cached) return cached;
         if (request.mode === 'navigate') {
-          return caches.match(new URL('parent.html', APP_SCOPE).href)
-            .then(function (parentPage) {
-              return parentPage || caches.match(new URL('index.html', APP_SCOPE).href);
+          return caches.match(new URL('manage.html', APP_SCOPE).href)
+            .then(function (adminPage) {
+              return adminPage || caches.match(new URL('index.html', APP_SCOPE).href);
             })
             .then(function (fallback) { return fallback || Response.error(); });
         }
@@ -98,7 +99,7 @@ self.addEventListener('fetch', function (event) {
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   var rawTarget = (event.notification.data && event.notification.data.url) || event.notification.url;
-  var target = resolveScopedUrl(rawTarget, 'parent.html');
+  var target = resolveScopedUrl(rawTarget, 'manage.html');
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
@@ -131,17 +132,17 @@ self.addEventListener('push', function (event) {
     } catch (e2) {}
   }
 
-  var title = String(payload.title || 'فضاء الأولياء – دار الإحسان').trim() || 'فضاء الأولياء – دار الإحسان';
-  var body = String(payload.body || 'لديك إشعار جديد في فضاء الأولياء').trim() || 'لديك إشعار جديد في فضاء الأولياء';
-  var rawUrl = (payload.data && payload.data.url) || payload.url || 'parent.html';
-  var targetUrl = resolveScopedUrl(rawUrl, 'parent.html').href;
+  var title = String(payload.title || 'لوحة إدارة دار الإحسان').trim() || 'لوحة إدارة دار الإحسان';
+  var body = String(payload.body || 'لديك إشعار إداري جديد في لوحة دار الإحسان').trim() || 'لديك إشعار إداري جديد في لوحة دار الإحسان';
+  var rawUrl = (payload.data && payload.data.url) || payload.url || 'manage.html';
+  var targetUrl = resolveScopedUrl(rawUrl, 'manage.html').href;
 
   var options = {
     body: body,
     icon: resolveAssetUrl(payload.icon, 'icon-192.png'),
     badge: resolveAssetUrl(payload.badge, 'logo-sq.png'),
     vibrate: [200, 100, 200, 100, 400],
-    tag: String(payload.tag || ('de-parents-push-' + Date.now())),
+    tag: String(payload.tag || ('de-admin-push-' + Date.now())),
     renotify: true,
     requireInteraction: payload.requireInteraction !== false,
     data: Object.assign({}, payload.data && typeof payload.data === 'object' ? payload.data : {}, { url: targetUrl })
