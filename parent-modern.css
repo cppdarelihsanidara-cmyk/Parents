@@ -156,11 +156,11 @@ body {
 .pm-counter-label { font-size: 0.8rem; color: #CBD5E1; margin-top: 2px; display: block; }
 
 .pm-alert-banner {
-  background: #FFFBEB; border: 1px solid #FDE68A; border-right: 4px solid var(--de-accent-gold);
+  background: #EFF6FF; border: 1px solid #FDE68A; border-right: 4px solid var(--de-accent-gold);
   border-radius: var(--de-radius-md); padding: 14px 18px; margin-bottom: 20px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--de-shadow-sm);
 }
-.pm-alert-banner-content { display: flex; align-items: center; gap: 10px; color: #92400E; font-size: 0.9rem; font-weight: 600; }
+.pm-alert-banner-content { display: flex; align-items: center; gap: 10px; color: #1E3A8A; font-size: 0.9rem; font-weight: 600; }
 .pm-alert-btn { background: var(--de-accent-gold); color: #FFFFFF; border: none; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 /* ── شريط التنقل المكتبي (Desktop Horizontal Tabs) ── */
@@ -219,7 +219,7 @@ body {
 .pm-dcc-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
 .pm-drawer-install-card {
-  padding: 12px 16px; background: #FFFBEB; border-bottom: 1px solid #FDE68A;
+  padding: 12px 16px; background: #EFF6FF; border-bottom: 1px solid #FDE68A;
 }
 .pm-drawer-install-btn {
   width: 100%; background: transparent; border: none; padding: 0;
@@ -231,7 +231,7 @@ body {
   box-shadow: 0 2px 6px rgba(180, 135, 58, 0.3);
 }
 .pm-dib-info { display: flex; flex-direction: column; flex: 1; }
-.pm-dib-title { font-size: 0.9rem; font-weight: 700; color: #92400E; }
+.pm-dib-title { font-size: 0.9rem; font-weight: 700; color: #1E3A8A; }
 .pm-dib-desc { font-size: 0.8rem; color: #B45309; }
 .pm-dib-badge { background: var(--de-accent-gold); color: #FFFFFF; font-size: 0.8rem; font-weight: 700; padding: 3px 8px; border-radius: 12px; }
 
@@ -377,7 +377,7 @@ body {
 .oep-skills-table td.score-col { text-align: center; font-weight: 700; width: 80px; }
 .oep-score-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }
 .oep-score-badge.c3 { background: #DCFCE7; color: #1D4ED8; }
-.oep-score-badge.c2 { background: #FEF3C7; color: #B45309; }
+.oep-score-badge.c2 { background: #DBEAFE; color: #B45309; }
 .oep-score-badge.c1 { background: #FEE2E2; color: #B91C1C; }
 .oep-score-badge.c0 { background: #F1F5F9; color: #64748B; }
 
@@ -390,7 +390,7 @@ body {
 .oep-sig-line { font-size: 0.8rem; color: #94A3B8; }
 
 .oep-recommendations-box {
-  background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px;
+  background: #EFF6FF; border: 1px solid #FDE68A; border-radius: 6px;
   padding: 12px 16px; margin-top: 18px; margin-bottom: 20px;
 }
 .oep-rec-title { font-weight: 800; font-size: 0.9rem; text-align: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed #94A3B8; }
@@ -411,7 +411,7 @@ body {
 .oep-scorecard-table th, .oep-scorecard-table td { border: 1px solid #000000; padding: 6px 10px; text-align: center; font-size: 0.85rem; }
 .oep-scorecard-table th { background-color: #F1F5F9; font-weight: 800; color: #0F172A; }
 .oep-scorecard-table td:first-child { text-align: right; font-weight: 700; }
-.oep-scorecard-table tr.total-row td { background-color: #FEF3C7; font-weight: 800; color: #92400E; }
+.oep-scorecard-table tr.total-row td { background-color: #DBEAFE; font-weight: 800; color: #1E3A8A; }
 .oep-overall-score-banner {
   background: linear-gradient(135deg, #123E73 0%, #245A91 100%);
   color: #FFFFFF; border: 1.5px solid #000000; border-radius: 4px;
@@ -431,22 +431,22 @@ body {
 
 /* ---------- DAR EL IHSAN: 3 EVALUATION TYPES & ATTENDANCE REPLIES STYLES ---------- */
 .eval-type-select-card:hover {
-  border-color: #D97706 !important;
-  background-color: #FFFBEB !important;
+  border-color: #1D4ED8 !important;
+  background-color: #EFF6FF !important;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
 }
 .att-reply-card-sm {
-  background: #FEF3C7;
-  border: 1px solid #FCD34D;
+  background: #DBEAFE;
+  border: 1px solid #93C5FD;
   border-radius: 6px;
   padding: 6px 10px;
   font-size: 12px;
 }
 .pm-att-purge-banner {
-  background: #FEF3C7;
-  color: #92400E;
-  border: 1px solid #FCD34D;
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border: 1px solid #93C5FD;
   border-radius: 12px;
   padding: 14px 18px;
   margin-bottom: 16px;
@@ -455,9 +455,9 @@ body {
   gap: 12px;
 }
 .att-purge-notice {
-  background: #FEF3C7;
-  color: #92400E;
-  border: 1px solid #FCD34D;
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border: 1px solid #93C5FD;
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 12px;
@@ -855,7 +855,7 @@ body {
   justify-content: center;
   flex-shrink: 0;
 }
-.pm-c-icon.gold { background: #FEF3C7; color: #D97706; }
+.pm-c-icon.gold { background: #DBEAFE; color: #1D4ED8; }
 .pm-c-icon.ok { background: #EAF4FF; color: #2563EB; }
 .pm-c-icon.info { background: #E0F2FE; color: #0284C7; }
 
@@ -1027,35 +1027,35 @@ body {
 }
 
 .pm-c-notice-card {
-  background: #FEF3C7 !important;
-  border: 1.5px solid #FCD34D !important;
+  background: #DBEAFE !important;
+  border: 1.5px solid #93C5FD !important;
   border-radius: 14px;
   padding: 16px 20px;
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  color: #92400E !important;
+  color: #1E3A8A !important;
 }
 
 .pm-c-notice-card svg {
   width: 26px;
   height: 26px;
   flex-shrink: 0;
-  color: #D97706;
+  color: #1D4ED8;
 }
 
 .pm-c-notice-card h4 {
   font-size: 14.5px;
   font-weight: 800;
   margin: 0 0 4px;
-  color: #92400E;
+  color: #1E3A8A;
 }
 
 .pm-c-notice-card p {
   font-size: 13px;
   margin: 0;
   line-height: 1.5;
-  color: #78350F;
+  color: #14264C;
 }
 
 
@@ -1399,7 +1399,7 @@ main.pm-main, .view-host {
 }
 .dah-qual-v2-dom-card.d2 { border-left-color: #B91C1C; }
 .dah-qual-v2-dom-card.d3 { border-left-color: #0284C7; }
-.dah-qual-v2-dom-card.d4 { border-left-color: #D97706; }
+.dah-qual-v2-dom-card.d4 { border-left-color: #1D4ED8; }
 .dah-qual-v2-dom-card.d5 { border-left-color: #2563EB; }
 .dah-qual-v2-dom-card.d6 { border-left-color: #334155; }
 .dah-qual-v2-dom-hdr {

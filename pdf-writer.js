@@ -648,7 +648,7 @@
           isRated: isRated,
           badgeText: isRated ? (it.yn ? it.yn : (sc + '/5')) : '0/5',
           statusText: acquired ? 'مكتسبة' : (isRated ? 'غير مكتسبة' : 'لم تقيَّم'),
-          note: it.note || it.obs || (acquired ? 'مكتسبة (4/5 فما فوق)' : (isRated ? 'قيد الاكتساب' : 'لم تقيَّم'))
+          note: (function () { var abbrMap = { '0': '(م . ج . ك)', '1': '(م . ج . ج)', '2': '(م . ل . ك)', '3': '(م . ل . ج)', '4': '(م . إ)', '5': '(م)' }; var rawN = String(it.note || it.obs || '').trim(); if (rawN && rawN !== 'مكتسبة (4/5 فما فوق)' && rawN !== 'قيد الاكتساب' && rawN !== 'لم تقيَّم') return rawN; if (isRated) return it.yn ? it.yn : (abbrMap[String(sc)] || ''); return '—'; })()
         });
       }
 
@@ -948,8 +948,9 @@
     var supVertW = 60;     // عمود "المشرفون" العمودي
     var supRowH = 33;
 
-    var supsList = (ev.supervisors && ev.supervisors.length) ? ev.supervisors.slice(0, 5) : [{ name: 'إدارة المركز', role: 'مدير المركز' }];
-    var displaySupsCount = Math.max(4, supsList.length);
+    var supsList = (ev.supervisors || []).filter(function (sp) { return sp && (String(sp.name || '').trim() || String(sp.role || '').trim()); }).slice(0, 6);
+    if (!supsList.length) supsList = [{ name: 'أمير زكرياء', role: 'مدير المركز' }];
+    var displaySupsCount = supsList.length;
 
     // ترويسة جدول المشرفين (3 أعمدة: اسم المشرف | التخصص | الامضاء)
     var sxSign = supX;
@@ -1414,10 +1415,10 @@
     var stripH = 156;
     var stampBoxX = donutBoxX + 16;
     var stampBoxW = 336;
-    ctx.fillStyle = '#1F513A';
+    ctx.fillStyle = '#163B65';
     ctx.textAlign = 'right';
     ctx.font = 'bold 15px "Cairo", "IBM Plex Sans Arabic", sans-serif';
-    ctx.fillText('مدير المركز', M + 140, stripY + 24);
+    ctx.fillText('مدير المركز', stampBoxX + 140, stripY + 24);
     ctx.fillStyle = '#475569';
     ctx.font = '13px "Cairo", "IBM Plex Sans Arabic", sans-serif';
     // open white space for signature
@@ -2243,256 +2244,202 @@
       var ctx = pNotes.ctx;
       var y = pNotes.y;
 
-      // 1. البانر الذهبي للثلاثي والموسم
-      ctx.fillStyle = '#F59E0B';
+      // 1. شريط الثلاثي والموسم بالتصميم الجديد (حدود جانبية كحلية)
+      ctx.fillStyle = '#F8FAFC';
       ctx.fillRect(M, y, CW, 36);
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.2;
       ctx.strokeRect(M, y, CW, 36);
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#163B65';
+      ctx.fillRect(M, y, 6, 36);
+      ctx.fillRect(M + CW - 6, y, 6, 36);
+      ctx.fillStyle = '#0F2942';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 20px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-      ctx.fillText('تقييم ' + (ev.term || 'الثلاثي الأخير') + ' للموسم الدراسي: ' + (ev.school_year || '2024/2025'), W / 2, y + 25);
+      ctx.font = 'bold 17px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      ctx.fillText('تقييم ' + (ev.term || 'الثلاثي الأول') + ' للموسم الدراسي: ' + (ev.school_year || '2026/2027'), W / 2, y + 24);
       y += 44;
 
-      // 2. جدول معلومات الحالة (4 أعمدة)
-      var c1W = 180, c2W = 384, c3W = 180, c4W = 384;
-      var x1 = W - M - c1W;
-      var x2 = x1 - c2W;
-      var x3 = x2 - c3W;
-      var x4 = M;
-
+      // 2. جدول بيانات الحالة (عمودان × 3 صفوف مطابق لتصميم PDF الجديد)
       var infoRows = [
-        ['اسم ولقب الحالة:', resolvedChildName, 'العمر:', ageTxt],
-        ['نوع الاضطراب:', resolvedDisability, 'تاريخ الميلاد:', dobFmt],
-        ['درجة الإعاقة / الاضطراب:', ev.degree_of_disability || 'متوسطة', 'القسم ومستوى التأهيل:', resolvedSection]
+        ['اسم ولقب الحالة: ' + resolvedChildName, 'العمر: ' + ageTxt],
+        ['نوع الاضطراب: ' + resolvedDisability, 'تاريخ الميلاد: ' + dobFmt],
+        ['درجة الإعاقة / الاضطراب: ' + (ev.degree_of_disability || resolvedDisability || '—'), 'القسم ومستوى التأهيل: ' + resolvedSection]
       ];
-
-      infoRows.forEach(function (row) {
-        var rh = 29;
-        ctx.fillStyle = '#F8FAFC';
-        ctx.fillRect(x1, y, c1W, rh);
-        ctx.fillRect(x3, y, c3W, rh);
+      var halfW = CW / 2;
+      infoRows.forEach(function (pair) {
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(x2, y, c2W, rh);
-        ctx.fillRect(x4, y, c4W, rh);
-
-        ctx.strokeStyle = '#334155';
+        ctx.fillRect(M, y, CW, 32);
+        ctx.strokeStyle = '#CBD5E1';
         ctx.lineWidth = 1;
-        ctx.strokeRect(x1, y, c1W, rh);
-        ctx.strokeRect(x2, y, c2W, rh);
-        ctx.strokeRect(x3, y, c3W, rh);
-        ctx.strokeRect(x4, y, c4W, rh);
-
-        ctx.fillStyle = '#0F172A';
+        ctx.strokeRect(M + halfW, y, halfW, 32);
+        ctx.strokeRect(M, y, halfW, 32);
+        ctx.fillStyle = '#0F2942';
         ctx.textAlign = 'right';
-        ctx.font = 'bold 14px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText(row[0], x1 + c1W - 10, y + 23);
-        ctx.fillText(row[2], x3 + c3W - 10, y + 23);
+        ctx.font = 'bold 15px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+        ctx.fillText(pair[0], W - M - 12, y + 22);
+        ctx.fillText(pair[1], M + halfW - 12, y + 22);
+        y += 32;
+      });
+      y += 8;
 
+      // 3. جدول المشرفين (بدون أي خانات فارغة)
+      var qSups = (ev.supervisors || []).filter(function (sp) { return sp && (String(sp.name || '').trim() || String(sp.role || '').trim()); });
+      if (!qSups.length) qSups = [{ name: 'أمير زكرياء', role: 'مدير المركز' }];
+      var sColW = [Math.round(CW * 0.40), Math.round(CW * 0.35), CW - Math.round(CW * 0.75)];
+      var sColX = [W - M - sColW[0], W - M - sColW[0] - sColW[1], M];
+      var sHdrs = ['المشرفون: الإسم واللقب', 'الوظيفة', 'التوقيع والختم'];
+      for (var hi = 0; hi < 3; hi++) {
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillRect(sColX[hi], y, sColW[hi], 30);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.strokeRect(sColX[hi], y, sColW[hi], 30);
+        ctx.fillStyle = '#0F2942';
         ctx.textAlign = 'center';
-        ctx.font = 'bold 14px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText(String(row[1]).slice(0, 38), x2 + c2W / 2, y + 23);
-        ctx.fillText(String(row[3]).slice(0, 38), x4 + c4W / 2, y + 23);
-        y += rh;
+        ctx.font = 'bold 14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+        ctx.fillText(sHdrs[hi], sColX[hi] + sColW[hi] / 2, y + 20);
+      }
+      y += 30;
+      qSups.forEach(function (sp) {
+        var vals = [sp.name || '—', sp.role || '—', '....................'];
+        for (var ci = 0; ci < 3; ci++) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(sColX[ci], y, sColW[ci], 28);
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.strokeRect(sColX[ci], y, sColW[ci], 28);
+          ctx.fillStyle = ci === 2 ? '#94A3B8' : '#0F172A';
+          ctx.textAlign = 'center';
+          ctx.font = (ci === 0 ? 'bold ' : '') + '14px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+          ctx.fillText(String(vals[ci]).slice(0, 32), sColX[ci] + sColW[ci] / 2, y + 19);
+        }
+        y += 28;
       });
       y += 10;
 
-      // 3. جدول المشرفين (بحد أقصى 4 صفوف للحفاظ على مقاس صفحة A4)
-      var sW1 = 488, sW2 = 320, sW3 = 320;
-      var sx1 = W - M - sW1;
-      var sx2 = sx1 - sW2;
-      var sx3 = M;
-
-      ctx.fillStyle = '#F1F5F9';
-      ctx.fillRect(sx1, y, sW1, 32);
-      ctx.fillRect(sx2, y, sW2, 32);
-      ctx.fillRect(sx3, y, sW3, 32);
-      ctx.strokeStyle = '#334155';
-      ctx.strokeRect(sx1, y, sW1, 32);
-      ctx.strokeRect(sx2, y, sW2, 32);
-      ctx.strokeRect(sx3, y, sW3, 32);
-
-      ctx.fillStyle = '#0F172A';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 15.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-      ctx.fillText('المشرفون: الإسم واللقب', sx1 + sW1 / 2, y + 22);
-      ctx.fillText('الوظيفة / التخصص', sx2 + sW2 / 2, y + 22);
-      ctx.fillText('ملاحظات', sx3 + sW3 / 2, y + 22);
-      y += 32;
-
-      var sups = (ev.supervisors && ev.supervisors.length) ? ev.supervisors : [{ name: 'إدارة المركز', role: 'مدير المركز' }];
-      sups.slice(0, 4).forEach(function (sp) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(sx1, y, sW1, 30);
-        ctx.fillRect(sx2, y, sW2, 30);
-        ctx.fillRect(sx3, y, sW3, 30);
-        ctx.strokeRect(sx1, y, sW1, 30);
-        ctx.strokeRect(sx2, y, sW2, 30);
-        ctx.strokeRect(sx3, y, sW3, 30);
-
-        ctx.fillStyle = '#0F172A';
-        ctx.font = 'bold 15px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText(sp.name || '—', sx1 + sW1 / 2, y + 21);
-        ctx.font = '15px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText(sp.role || '—', sx2 + sW2 / 2, y + 21);
-        ctx.fillStyle = '#64748B';
-        ctx.fillText('........................', sx3 + sW3 / 2, y + 21);
-        y += 30;
-      });
-      y += 14;
-
-      // 4. البانر الأزرق السماوي: الوصف العام لأداء الحالة
-      ctx.fillStyle = '#7DD3FC';
-      ctx.fillRect(M, y, CW, 36);
-      ctx.strokeStyle = '#0284C7';
-      ctx.strokeRect(M, y, CW, 36);
-      ctx.fillStyle = '#0F172A';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 19px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-      ctx.fillText('الوصف العام لأداء الحالة', W / 2, y + 25);
-      y += 44;
-
-      // 5. شبكة الوصف العام (يمين: التقرير العام، يسار: 6 صناديق ملونة للقدرات)
-      // ارتفاع مضبوط بدقة لملء صفحة A4 بشكل متوازن دون تجاوزها
-      var colGap = 14;
-      var halfW = (CW - colGap) / 2; // 557
-      var rightColX = W - M - halfW;
-      var leftColX = M;
-      var gridH = 444; // 6 صناديق × 74px
-
-      // يمين: التقرير العام
-      ctx.fillStyle = '#93C5FD';
-      ctx.fillRect(rightColX, y, halfW, 34);
-      ctx.strokeStyle = '#334155';
-      ctx.strokeRect(rightColX, y, halfW, 34);
-      ctx.fillStyle = '#0F172A';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 17px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-      ctx.fillText('التقرير العام والملاحظات البيداغوجية', rightColX + halfW / 2, y + 24);
-
-      ctx.fillStyle = '#0F172A';
-      ctx.textAlign = 'right';
-      ctx.font = '15px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-      var grLines = wrapLines(
-        ctx,
-        ev.general_report || 'تم تسجيل تقدم ملحوظ في الأداء العام للحالة مع مواصلة التأهيل التربوي والنفسي.',
-        halfW - 28,
-        15
-      );
-      var generalReportBoxH = Math.max(58, 30 + grLines.length * 25);
+      // 4. بانر الوصف العام لأداء الحالة (#0F2942)
+      ctx.fillStyle = '#0F2942';
+      ctx.fillRect(M, y, CW, 34);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(rightColX, y + 34, halfW, generalReportBoxH);
-      ctx.strokeStyle = '#334155';
-      ctx.strokeRect(rightColX, y + 34, halfW, generalReportBoxH);
-      grLines.forEach(function (ln, idx) {
-        ctx.fillText(ln, rightColX + halfW - 14, y + 59 + idx * 25);
-      });
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 16px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      ctx.fillText('الوصف العام لأداء الحالة', W / 2, y + 23);
+      y += 42;
 
-      // يسار: 6 صناديق القدرات بألوانها الرسمية
+      // 5. شبكة عمودين: يمين (التقرير العام 32%) + يسار (القدرات الـ 6 — 66%)
+      var grW = Math.round(CW * 0.32);
+      var domW = CW - grW - 14;
+      var grX = W - M - grW;
+      var domX = M;
       var ab = ev.abilities || {};
-      var abDefs = [
-        { title: 'إمكانيات والقدرات الحالية', val: ab.current_potentials || '—', bg: '#0F172A', fg: '#FFFFFF' },
-        { title: 'المهارات المعرفية والفكرية', val: ab.cognitive_intellectual || '—', bg: '#F472B6', fg: '#0F172A' },
-        { title: 'اللغة (استقبالية تعبيرية)', val: ab.language_receptive_expressive || '—', bg: '#60A5FA', fg: '#0F172A' },
-        { title: 'القدرات الإتصالية والسلوكية', val: ab.communication_behavioral || '—', bg: '#FBBF24', fg: '#0F172A' },
-        { title: 'المعارف الأكاديمية وما قبل الأكاديمي', val: ab.academic_preacademic || '—', bg: '#60A5FA', fg: '#0F172A' },
-        { title: 'القدرات الحركية والاستقلالية', val: ab.motor_independence || '—', bg: '#60A5FA', fg: '#0F172A' }
+      var domSpecs = [
+        { title: 'إمكانيات والقدرات الحالية', val: ab.current_potentials || '—', accent: '#163B65' },
+        { title: 'المهارات المعرفية والفكرية', val: ab.cognitive_intellectual || '—', accent: '#B91C1C' },
+        { title: 'اللغة (استقبالية تعبيرية)', val: ab.language_receptive_expressive || '—', accent: '#0284C7' },
+        { title: 'القدرات الإتصالية والسلوكية', val: ab.communication_behavioral || '—', accent: '#D97706' },
+        { title: 'المعارف الأكاديمية وما قبل الأكاديمي', val: ab.academic_preacademic || '—', accent: '#2563EB' },
+        { title: 'القدرات الحركية والاستقلالية', val: ab.motor_independence || '—', accent: '#334155' }
       ];
-      var ay = y;
-      abDefs.forEach(function (item) {
-        ctx.fillStyle = item.bg;
-        ctx.fillRect(leftColX, ay, halfW, 26);
-        ctx.strokeStyle = '#334155';
-        ctx.strokeRect(leftColX, ay, halfW, 26);
-        ctx.fillStyle = item.fg;
+
+      var gridStartY = y;
+      var curDomY = gridStartY;
+      ctx.font = '14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      domSpecs.forEach(function (ds) {
+        var lines = wrapLines(ctx, String(ds.val || '—'), domW - 24, 18);
+        var cardH = 30 + Math.max(1, lines.length) * 24 + 14;
+        if (curDomY + cardH > 1650) {
+          pNotes = newPage("تقرير نوعي تحليلي — تابع");
+          ctx = pNotes.ctx;
+          curDomY = pNotes.y;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(domX, curDomY, domW, cardH);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(domX, curDomY, domW, cardH);
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(domX, curDomY, domW, 28);
+        ctx.fillStyle = ds.accent;
+        ctx.fillRect(domX, curDomY, 5, cardH);
+        ctx.fillStyle = '#0F2942';
         ctx.textAlign = 'right';
         ctx.font = 'bold 14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText(item.title, leftColX + halfW - 10, ay + 19);
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(leftColX, ay + 26, halfW, 44);
-        ctx.strokeRect(leftColX, ay + 26, halfW, 44);
+        ctx.fillText(ds.title, domX + domW - 12, curDomY + 20);
         ctx.fillStyle = '#1E293B';
-        ctx.font = '14px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        var abLines = wrapLines(ctx, item.val || '—', halfW - 22, 2);
-        abLines.forEach(function (aln, aIdx) {
-          ctx.fillText(aln, leftColX + halfW - 10, ay + 44 + aIdx * 19);
+        ctx.font = '14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+        lines.forEach(function (ln, li) {
+          ctx.fillText(ln, domX + domW - 12, curDomY + 50 + li * 24);
         });
-        ay += 74;
+        curDomY += cardH + 10;
       });
 
-      y += gridH + 16;
-
-      // 6. البانر الأخضر: الخلاصة والتوصيات + 3 أعمدة
-      ctx.fillStyle = '#60A5FA';
-      ctx.fillRect(M, y, CW, 34);
-      ctx.strokeStyle = '#8CB9DC';
-      ctx.strokeRect(M, y, CW, 34);
-      ctx.fillStyle = '#0F172A';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 18px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-      ctx.fillText('الخلاصة والتوصيات', W / 2, y + 24);
-      y += 40;
-
-      var recColW = CW / 3; // 376
-      var recH = Math.min(260, Math.max(140, 1520 - y));
-      var recCols = [
-        { title: '1. نقاط القوة', arr: ev.strengths, fb: 'استجابة وتفاعل إيجابي مع الأنشطة الموجهة.', x: W - M - recColW },
-        { title: '2. نقاط الضعف', arr: ev.weaknesses, fb: 'الحاجة لتعزيز مهارات التركيز والاستقلالية.', x: W - M - recColW * 2 },
-        { title: '3. التوصيات والتوجيهات', arr: ev.recommendations, fb: 'مواصلة المتابعة البيداغوجية والتنسيق المستمر مع الأسرة.', x: M }
-      ];
-      recCols.forEach(function (rc) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(rc.x, y, recColW, recH);
-        ctx.strokeStyle = '#334155';
-        ctx.strokeRect(rc.x, y, recColW, recH);
-
-        ctx.fillStyle = '#F8FAFC';
-        ctx.fillRect(rc.x, y, recColW, 30);
-        ctx.strokeRect(rc.x, y, recColW, 30);
-
-        ctx.fillStyle = '#0F172A';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 15.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText(rc.title, rc.x + recColW / 2, y + 21);
-
-        var items = (rc.arr || []).filter(function (x) { return x && String(x).trim(); });
-        if (!items.length) items = [rc.fb];
-        ctx.textAlign = 'right';
-        ctx.font = '14px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillStyle = '#1E293B';
-
-        var maxRecLines = Math.floor((recH - 44) / 22);
-        var allRecLines = [];
-        items.forEach(function (itTxt) {
-          var wrapped = wrapLines(ctx, '• ' + itTxt, recColW - 22, 3);
-          allRecLines = allRecLines.concat(wrapped);
-        });
-        if (allRecLines.length > maxRecLines) {
-          allRecLines = allRecLines.slice(0, maxRecLines);
-          allRecLines[maxRecLines - 1] = allRecLines[maxRecLines - 1].replace(/[.\s…]+$/, '') + '…';
-        }
-        allRecLines.forEach(function (ln, lIdx) {
-          ctx.fillText(ln, rc.x + recColW - 10, y + 52 + lIdx * 22);
-        });
+      // رسم صندوق التقرير العام في الصفحة الأولى بمحاذاة البطاقات
+      var p1Ctx = pages[0].ctx;
+      var grHeight = Math.max(320, Math.min(1650 - gridStartY, (pages.length === 1 ? (curDomY - gridStartY - 10) : (1640 - gridStartY))));
+      p1Ctx.fillStyle = '#F8FAFC';
+      p1Ctx.fillRect(grX, gridStartY, grW, grHeight);
+      p1Ctx.strokeStyle = '#CBD5E1';
+      p1Ctx.strokeRect(grX, gridStartY, grW, grHeight);
+      p1Ctx.fillStyle = '#E2E8F0';
+      p1Ctx.fillRect(grX, gridStartY, grW, 30);
+      p1Ctx.fillStyle = '#0F2942';
+      p1Ctx.textAlign = 'center';
+      p1Ctx.font = 'bold 14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      p1Ctx.fillText('التقرير العام', grX + grW / 2, gridStartY + 21);
+      p1Ctx.fillStyle = '#1E293B';
+      p1Ctx.textAlign = 'right';
+      p1Ctx.font = '14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      var grLines = wrapLines(p1Ctx, String(ev.general_report || '—'), grW - 22, 42);
+      grLines.forEach(function (ln, li) {
+        var ly = gridStartY + 54 + li * 24;
+        if (ly < gridStartY + grHeight - 10) p1Ctx.fillText(ln, grX + grW - 11, ly);
       });
-      y += recH + 18;
 
-      // مساحة إمضاء يدوية مفتوحة أسفل يسار الوثيقة دون مستطيلات أو أختام مطبوعة.
-      if (y < 1610) {
-        var footY = Math.max(y, 1555);
-        ctx.fillStyle = '#0F172A';
-        ctx.font = 'bold 15px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('مدير المركز', M + 280, footY + 24);
-        ctx.font = '13px "IBM Plex Sans Arabic", "Cairo", sans-serif';
-        ctx.fillText('الإمضاء', M + 280, footY + 48);
+      // 6. الخلاصة والتوصيات (نقاط القوة | نقاط الضعف)
+      var endY = (pages.length === 1) ? Math.max(curDomY, gridStartY + grHeight + 10) : curDomY;
+      if (endY > 1470) {
+        pNotes = newPage("تقرير نوعي تحليلي — الخلاصة والتوصيات");
+        ctx = pNotes.ctx;
+        endY = pNotes.y;
       }
+      ctx.fillStyle = '#163B65';
+      ctx.fillRect(M, endY, CW, 32);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 15.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      ctx.fillText('الخلاصة والتوصيات', W / 2, endY + 22);
+      endY += 36;
+
+      var swW = CW / 2;
+      var strengthsList = (ev.strengths || []).filter(function (x) { return x && String(x).trim(); });
+      var weaknessesList = (ev.weaknesses || []).filter(function (x) { return x && String(x).trim(); });
+      var sLines = wrapLines(ctx, strengthsList.length ? strengthsList.map(function (s) { return '• ' + s; }).join('  ') : '—', swW - 24, 8);
+      var wLines = wrapLines(ctx, weaknessesList.length ? weaknessesList.map(function (s) { return '• ' + s; }).join('  ') : '—', swW - 24, 8);
+      var swBodyH = Math.max(85, Math.max(sLines.length, wLines.length) * 24 + 24);
+
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fillRect(M, endY, CW, 28);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.strokeRect(M + swW, endY, swW, 28);
+      ctx.strokeRect(M, endY, swW, 28);
+      ctx.fillStyle = '#0F2942';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 14.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      ctx.fillText('نقاط القوة', M + swW + swW / 2, endY + 20);
+      ctx.fillText('نقاط الضعف', M + swW / 2, endY + 20);
+      endY += 28;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(M, endY, CW, swBodyH);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.strokeRect(M + swW, endY, swW, swBodyH);
+      ctx.strokeRect(M, endY, swW, swBodyH);
+      ctx.fillStyle = '#1E293B';
+      ctx.textAlign = 'right';
+      ctx.font = '14px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+      sLines.forEach(function (ln, li) { ctx.fillText(ln, W - M - 12, endY + 24 + li * 24); });
+      wLines.forEach(function (ln, li) { ctx.fillText(ln, M + swW - 12, endY + 24 + li * 24); });
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // القسم الثاني: التقرير التقييمي الكمي (الجدول + المشرفون + الأعمدة + الدائرة النسبية)
+        // القسم الثاني: التقرير التقييمي الكمي (الجدول + المشرفون + الأعمدة + الدائرة النسبية)
     // يُرسم عندما يكون reportType === 'statistics' أو 'full'
     // ══════════════════════════════════════════════════════════════════════════
     if (reportType === 'statistics' || reportType === 'full') {
@@ -2554,6 +2501,57 @@
         }
         return curY + 30;
       }
+
+      // سلم الدرجات والمستويات والاختصارات في بداية جداول المهارات
+      (function drawAssistanceScaleLegendPdf() {
+        var scaleRows = [
+          ['0', '(م . ج . ك)', 'مساعدة جسدية كلية'],
+          ['1', '(م . ج . ج)', 'مساعدة جسدية جزئية'],
+          ['2', '(م . ل . ك)', 'مساعدة لفظية كلية'],
+          ['3', '(م . ل . ج)', 'مساعدة لفظية جزئية'],
+          ['4', '(م . إ)', 'مساعدة بالإشارة'],
+          ['5', '(م)', 'مستقل لا يحتاج تدريب']
+        ];
+        var legW = [140, 220, CW - 360];
+        var legX = [M, M + legW[0], M + legW[0] + legW[1]];
+        var rowH = 26;
+        if (dy + rowH * 8 + 18 > 1650) {
+          pDet = newPage('الجداول التفصيلية لكافة المهارات المقيمة');
+          dCtx = pDet.ctx;
+          dy = pDet.y;
+        }
+        // Header row
+        var legHdrs = ['الدرجة', 'الاختصار', 'مستوى المساعدة'];
+        for (var hi = 0; hi < 3; hi++) {
+          dCtx.fillStyle = '#163B65';
+          dCtx.fillRect(legX[hi], dy, legW[hi], 28);
+          dCtx.strokeStyle = '#1E3A8A';
+          dCtx.lineWidth = 1;
+          dCtx.strokeRect(legX[hi], dy, legW[hi], 28);
+          dCtx.fillStyle = '#FFFFFF';
+          dCtx.textAlign = 'center';
+          dCtx.font = 'bold 13.5px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+          dCtx.fillText(legHdrs[hi], legX[hi] + legW[hi] / 2, dy + 19);
+        }
+        dy += 28;
+        scaleRows.forEach(function (sr, sIdx) {
+          var bg = sIdx % 2 === 0 ? '#FFFFFF' : '#F4F8FD';
+          for (var ci = 0; ci < 3; ci++) {
+            dCtx.fillStyle = bg;
+            dCtx.fillRect(legX[ci], dy, legW[ci], rowH);
+            dCtx.strokeStyle = '#CBD5E1';
+            dCtx.lineWidth = 0.9;
+            dCtx.strokeRect(legX[ci], dy, legW[ci], rowH);
+            dCtx.fillStyle = ci === 0 ? '#163B65' : '#0F172A';
+            dCtx.textAlign = ci === 2 ? 'right' : 'center';
+            dCtx.font = (ci < 2 ? 'bold ' : '') + '13px "IBM Plex Sans Arabic", "Cairo", sans-serif';
+            var tx = ci === 2 ? (legX[ci] + legW[ci] - 14) : (legX[ci] + legW[ci] / 2);
+            dCtx.fillText(sr[ci], tx, dy + 18);
+          }
+          dy += rowH;
+        });
+        dy += 16;
+      })();
 
       domainStats.forEach(function (dm, dIdx) {
         if (dy > 1560) {
@@ -3126,9 +3124,9 @@
       var ry = gridTopY + dayIdx * dayRowH;
       var dayRightX = W - tblX - dayColW;
 
-      ctx.fillStyle = (dayIdx % 2 === 0) ? '#163B65' : '#163B65';
+      ctx.fillStyle = (dayIdx % 2 === 0) ? '#163B65' : '#1E4E8C';
       ctx.fillRect(dayRightX, ry, dayColW, dayRowH);
-      ctx.strokeStyle = '#163B65';
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(dayRightX, ry, dayColW, dayRowH);
 
@@ -3160,59 +3158,74 @@
         var isAct = (sess.kind === 'activity' || sess.kind === 'break');
         var isLib = (sess.kind === 'library' || (!isAct && sess.domain && sess.skill));
         var isMan = (sess.kind === 'manual' || (!isAct && !isLib && (sess.manual_text || sess.title)));
-        var isFilled = (isAct || isLib || isMan);
 
-        // رسم جميع الخانات بيضاء ناصعة (#FFFFFF) بإطار أسود محكم (#1E293B) وكتابة سوداء مكبرة وعريضة (#000000)
-        ctx.fillStyle = '#FFFFFF';
+        // خلفية منظمة ومريحة للعين حسب نوع الخانة مع حدود ناعمة
+        ctx.fillStyle = isAct ? '#F0F7FF' : (dayIdx % 2 === 0 ? '#FFFFFF' : '#F8FAFC');
         ctx.fillRect(sx, ry, cellW, cellH);
-        ctx.strokeStyle = '#1E293B';
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.2;
         ctx.strokeRect(sx, ry, cellW, cellH);
 
         if (isAct) {
-          ctx.fillStyle = '#000000';
-          ctx.font = (rowspan > 1 ? '900 28px ' : '900 24px ') + '"Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
+          // شريط جانبي أزرق أنيق للأنشطة اليومية المدمجة
+          ctx.fillStyle = '#2563EB';
+          ctx.fillRect(sx + cellW - 4, ry + 1, 4, cellH - 2);
+          ctx.fillStyle = '#163B65';
+          var actFontSz = rowspan > 1 ? 20 : 17;
+          ctx.font = 'bold ' + actFontSz + 'px "Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
           var actText = sess.activity || sess.title || 'نشاط يومي';
-          var actLines = wrapLines(ctx, actText, cellW - 14, 3);
-          var lineH = rowspan > 1 ? 30 : 25;
-          var startActY = ry + (cellH - (actLines.length * lineH)) / 2 + lineH - 4;
+          var actLines = wrapLines(ctx, actText, cellW - 22, 3);
+          var actLineH = actFontSz + 7;
+          var startActY = ry + (cellH - (actLines.length * actLineH)) / 2 + actLineH - 5;
           actLines.forEach(function (aln, lIdx) {
-            ctx.fillText(aln, sx + cellW / 2, startActY + lIdx * lineH);
+            ctx.fillText(aln, sx + cellW / 2 - 2, startActY + lIdx * actLineH);
           });
         } else if (isLib) {
-          // اسم المجال بخط واضح وداكن في الأعلى
-          var shortDom = String(sess.domain || 'مجال بيداغوجي').replace(/\s*\(.*?\)\s*/g, '').trim();
-          ctx.fillStyle = '#334155';
-          ctx.font = 'bold 16px "Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
-          var domWrap = wrapLines(ctx, '(' + shortDom + ')', cellW - 12, 1);
-          ctx.fillText(domWrap[0] || ('(' + shortDom + ')'), sx + cellW / 2, ry + 25);
+          // شريط علوي منظم للمجال التربوي داخل الخانة
+          var bandH = 26;
+          ctx.fillStyle = '#EFF6FF';
+          ctx.fillRect(sx + 1, ry + 1, cellW - 2, bandH);
+          ctx.strokeStyle = '#BFDBFE';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(sx + 1, ry + bandH);
+          ctx.lineTo(sx + cellW - 1, ry + bandH);
+          ctx.stroke();
 
-          // اسم المهارة بخط أسود عريض جداً ومكبر وواضح
-          ctx.fillStyle = '#000000';
-          ctx.font = (rowspan > 1 ? '900 25px ' : '900 22px ') + '"Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
+          var shortDom = String(sess.domain || 'مجال بيداغوجي').replace(/\s*\(.*?\)\s*/g, '').trim();
+          ctx.fillStyle = '#1E40AF';
+          ctx.font = 'bold 12.5px "Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
+          var domWrap = wrapLines(ctx, shortDom, cellW - 14, 1);
+          ctx.fillText(domWrap[0] || shortDom, sx + cellW / 2, ry + 18);
+
+          // اسم المهارة متمركز عمودياً وأفقياً في المساحة المتبقية
+          ctx.fillStyle = '#0F172A';
+          var skFontSz = rowspan > 1 ? 18 : 15.5;
+          ctx.font = 'bold ' + skFontSz + 'px "Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
           var skText = sess.skill || sess.title || '';
-          var skLines = wrapLines(ctx, skText, cellW - 14, 3);
-          var skLineH = 23;
-          var availH = cellH - 44;
-          var startSkY = (ry + 44) + (availH - (skLines.length * skLineH)) / 2 + skLineH - 4;
+          var skLines = wrapLines(ctx, skText, cellW - 18, 3);
+          var skLineH = skFontSz + 6;
+          var bodyTop = ry + bandH + 4;
+          var bodyH = Math.max(24, cellH - bandH - 8);
+          var startSkY = bodyTop + (bodyH - (skLines.length * skLineH)) / 2 + skLineH - 5;
           skLines.forEach(function (sln, lIdx) {
             ctx.fillText(sln, sx + cellW / 2, startSkY + lIdx * skLineH);
           });
         } else if (isMan) {
-          ctx.fillStyle = '#000000';
-          ctx.font = (rowspan > 1 ? '900 26px ' : '900 22px ') + '"Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
-          var manText = sess.manual_text || sess.title || '';
-          var manLines = wrapLines(ctx, manText, cellW - 14, 3);
-          var mLineH = 24;
-          var startManY = ry + (cellH - (manLines.length * mLineH)) / 2 + mLineH - 4;
-          manLines.forEach(function (mln, lIdx) {
-            ctx.fillText(mln, sx + cellW / 2, startManY + lIdx * mLineH);
+          ctx.fillStyle = '#0F172A';
+          var manFontSz = rowspan > 1 ? 18 : 15.5;
+          ctx.font = 'bold ' + manFontSz + 'px "Cairo", "Tajawal", "IBM Plex Sans Arabic", sans-serif';
+          var mText = sess.manual_text || sess.title || '';
+          var mLines = wrapLines(ctx, mText, cellW - 18, 3);
+          var mLineH = manFontSz + 6;
+          var startMY = ry + (cellH - (mLines.length * mLineH)) / 2 + mLineH - 5;
+          mLines.forEach(function (mln, lIdx) {
+            ctx.fillText(mln, sx + cellW / 2, startMY + lIdx * mLineH);
           });
         }
       });
     });
 
-    // 4. مساحة توقيع يدوية مفتوحة في أسفل اليسار دون إطار أو مربع ختم.
     var footY = H - M - footerH;
     ctx.fillStyle = '#1F513A';
     ctx.textAlign = 'right';
@@ -3418,7 +3431,8 @@
     ctx.font = 'bold 18px "Cairo", sans-serif';
     ctx.fillText('إمضاء المدير', 180, curY);
 
-    return await exportCanvasToPdfBytes(c, 'a4');
+    var jpg = await canvasToJpegBytes(c, 0.94);
+    return buildPdfBinary([{ data: jpg, width: W, height: H }]);
   }
 
 
